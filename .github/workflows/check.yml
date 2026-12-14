@@ -1,7 +1,5 @@
 name: Check
 
-# Fails when marketplace.json or the README tables are out of date with the plugin
-# manifests, when files are not formatted, or when a plugin manifest is invalid.
 on:
   pull_request:
 
@@ -14,7 +12,6 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # Keep the prettier and claude-code versions in step with sync-upstream.yml.
       - name: Regenerate and format
         run: |
           scripts/build-marketplace.sh
