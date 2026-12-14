@@ -27,6 +27,11 @@
       "source": "./vendored/humanizer"
     },
     {
+      "name": "impeccable",
+      "description": "Design fluency for frontend development. 1 skill with 24 commands (/impeccable polish, /impeccable audit, /impeccable critique, etc.) and curated anti-pattern detection.",
+      "source": "./vendored/impeccable"
+    },
+    {
       "name": "mattpocock-skills",
       "description": "Matt Pocock's agent skills for real engineering: grilling, spec/ticket flows, TDD, code review, domain modelling and more",
       "source": {

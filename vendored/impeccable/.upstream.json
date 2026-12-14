@@ -1,0 +1,12 @@
+{
+  "repo": "pbakaus/impeccable",
+  "tag_prefix": "skill-",
+  "paths": {
+    "plugin/.claude-plugin/plugin.json": ".claude-plugin/plugin.json",
+    "plugin/skills": "skills",
+    "plugin/agents": "agents",
+    "plugin/hooks": "hooks",
+    "LICENSE": "LICENSE",
+    "NOTICE.md": "NOTICE.md"
+  }
+}

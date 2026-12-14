@@ -34,7 +34,7 @@ A plugin in `vendored/<name>/` is a copy of another repo's release, formatted wi
 
 - Its files change only through `scripts/sync-upstream.sh <name>`. `.github/workflows/sync-upstream.yml` runs it weekly and opens a PR per new release, formatted with Prettier, which overwrites any hand edit. To customize a vendored plugin, delete its `.upstream.json` so it becomes an adaptation.
 - Its `SKILL.md` frontmatter stays as upstream wrote it, exempt from step 2 above.
-- To add one, the upstream must publish GitHub Releases tagged `vX.Y.Z`. Write `vendored/<name>/.upstream.json`. If `paths` leaves out the upstream `.claude-plugin/plugin.json`, write one per step 1. Run `scripts/sync-upstream.sh <name>` for the first import, add a References row marked "(unmodified copy)", then do step 4.
+- To add one, the upstream must publish GitHub Releases tagged `vX.Y.Z`, or `<prefix>vX.Y.Z` in a monorepo that tags each package (`skill-v1.2.3`). Write `vendored/<name>/.upstream.json`, with that prefix as `tag_prefix` (`"skill-"`). If `paths` leaves out the upstream `.claude-plugin/plugin.json`, write one per step 1. Run `scripts/sync-upstream.sh <name>` for the first import, add a References row marked "(unmodified copy)", then do step 4.
 
 ## Deprecating a plugin
 
