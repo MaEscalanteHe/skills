@@ -42,7 +42,7 @@ if [[ -e "$ref" ]]; then
   echo "$tag"
   exit 0
 fi
-current="$(jq -r .version "$dir/.claude-plugin/plugin.json" 2>/dev/null || echo 0.0.0)"
+current="$(jq -r '.version // "0.0.0"' "$dir/.claude-plugin/plugin.json" 2>/dev/null || echo 0.0.0)"
 [[ "$(printf '%s\n' "$current" "${tag#"$prefix"v}" | sort -V | tail -1)" == "$current" ]] && exit 0
 
 src="$(mktemp -d)"
