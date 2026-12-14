@@ -1,16 +1,12 @@
 name: Sync upstream plugins
 
-# For each vendored plugin (vendored/<name>/) or referenced plugin (referenced/<name>.json),
-# opens a PR when its upstream repo publishes a newer release.
-# A PR rather than a push, so upstream changes are reviewed before they reach claude.ai.
 on:
   schedule:
     - cron: "0 6 * * 1"
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 jobs:
   list:
@@ -29,6 +25,9 @@ jobs:
   sync:
     needs: list
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
     strategy:
       fail-fast: false
       matrix:

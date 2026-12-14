@@ -11,6 +11,8 @@ MARKETPLACE="$REPO/.claude-plugin/marketplace.json"
 README="$REPO/README.md"
 
 cd "$REPO"
+# An empty folder (no referenced plugins left) yields no entries instead of a literal glob.
+shopt -s nullglob
 
 plugins="$(
   {
@@ -18,7 +20,7 @@ plugins="$(
       jq --arg source "./${manifest%/.claude-plugin/plugin.json}" \
         '{name, description, source: $source}' "$manifest"
     done
-    cat referenced/*.json
+    for ref in referenced/*.json; do cat "$ref"; done
   } | jq -s .
 )"
 

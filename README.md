@@ -8,7 +8,6 @@ Personal Claude Code plugin marketplace and agent skills for infrastructure and 
 
 | Skill                                                         | Description                                                                                                                                                               |
 | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [**agents-md-auditor**](plugins/agents-md-auditor/)           | Audit and improve CLAUDE.md files with quality scoring, targeted updates, and modern Claude Code feature recommendations                                                  |
 | [**dockerfile-builder**](plugins/dockerfile-builder/)         | Generate optimized, secure multi-stage Dockerfiles with modern BuildKit features, language-specific patterns, and container security best practices                       |
 | [**humanizer**](vendored/humanizer/)                          | Rewrite AI-sounding text so it reads like the writer without changing what it says                                                                                        |
 | [**impeccable**](vendored/impeccable/)                        | Design fluency for frontend development. 1 skill with 24 commands (/impeccable polish, /impeccable audit, /impeccable critique, etc.) and curated anti-pattern detection. |
@@ -73,15 +72,14 @@ MCP plugins such as `playwright` are only available through the Claude Code mark
 
 Some plugins are adaptations of existing skills, tailored to my own use case, built on official documentation, unmodified copies kept here so they sync to claude.ai, or references to another repo:
 
-| Plugin                    | Based on                                                                                                                                                                                  |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **terraform-conventions** | [hashicorp/agent-skills](https://github.com/hashicorp/agent-skills), [HashiCorp Terraform Style Guide](https://developer.hashicorp.com/terraform/language/style)                          |
-| **agents-md-auditor**     | [anthropics/claude-plugins-official: claude-md-improver](https://github.com/anthropics/claude-plugins-official/blob/main/plugins/claude-md-management/skills/claude-md-improver/SKILL.md) |
-| **humanizer**             | [blader/humanizer](https://github.com/blader/humanizer) (unmodified copy)                                                                                                                 |
-| **impeccable**            | [pbakaus/impeccable](https://github.com/pbakaus/impeccable) (unmodified copy)                                                                                                             |
-| **mattpocock-skills**     | [mattpocock/skills](https://github.com/mattpocock/skills) (referenced)                                                                                                                    |
-| **ponytail**              | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) (unmodified copy)                                                                                                   |
-| **prompt-engineer**       | [Anthropic: Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices)                                           |
+| Plugin                    | Based on                                                                                                                                                         |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **terraform-conventions** | [hashicorp/agent-skills](https://github.com/hashicorp/agent-skills), [HashiCorp Terraform Style Guide](https://developer.hashicorp.com/terraform/language/style) |
+| **humanizer**             | [blader/humanizer](https://github.com/blader/humanizer) (unmodified copy)                                                                                        |
+| **impeccable**            | [pbakaus/impeccable](https://github.com/pbakaus/impeccable) (unmodified copy)                                                                                    |
+| **mattpocock-skills**     | [mattpocock/skills](https://github.com/mattpocock/skills) (referenced)                                                                                           |
+| **ponytail**              | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) (unmodified copy)                                                                          |
+| **prompt-engineer**       | [Anthropic: Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices)                  |
 
 ## Development
 

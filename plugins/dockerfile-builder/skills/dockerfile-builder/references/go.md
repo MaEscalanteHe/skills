@@ -15,7 +15,7 @@ Complete multi-stage Dockerfile for a Go HTTP service. Go compiles to a single s
 
 ```dockerfile
 # syntax=docker/dockerfile:1
-FROM golang:1.22-alpine AS builder
+FROM golang:1.27-alpine AS builder
 
 RUN apk add --no-cache git ca-certificates
 
@@ -57,7 +57,7 @@ When you need CGO (for SQLite, certain crypto libraries, or other C bindings):
 
 ```dockerfile
 # Builder still uses alpine (has musl libc)
-FROM golang:1.22-alpine AS builder
+FROM golang:1.27-alpine AS builder
 RUN apk add --no-cache gcc musl-dev
 WORKDIR /build
 COPY go.mod go.sum ./
@@ -66,7 +66,7 @@ COPY . .
 RUN go build -o app .
 
 # Runtime needs a libc — use alpine instead of scratch
-FROM alpine:3.20
+FROM alpine:3.25
 RUN apk add --no-cache ca-certificates
 COPY --from=builder /build/app /app
 USER 65534:65534
@@ -80,13 +80,13 @@ The tradeoff: alpine runtime adds ~5MB but provides musl libc for dynamically li
 | Base                                | Size   | Includes                               | Use When                                                    |
 | ----------------------------------- | ------ | -------------------------------------- | ----------------------------------------------------------- |
 | `scratch`                           | 0 MB   | Nothing                                | Static binary, you copy CA certs and timezone data yourself |
-| `gcr.io/distroless/static-debian12` | ~2 MB  | CA certs, timezone data, `/etc/passwd` | Static binary, don't want to manage cert/tz copies          |
-| `gcr.io/distroless/base-debian12`   | ~20 MB | Above + glibc                          | CGO-enabled binary needing glibc                            |
+| `gcr.io/distroless/static-debian13` | ~2 MB  | CA certs, timezone data, `/etc/passwd` | Static binary, don't want to manage cert/tz copies          |
+| `gcr.io/distroless/base-debian13`   | ~20 MB | Above + glibc                          | CGO-enabled binary needing glibc                            |
 
 Distroless images have no shell and no package manager, which reduces attack surface but makes debugging harder. For debugging, build a separate debug variant:
 
 ```dockerfile
-FROM gcr.io/distroless/static-debian12:debug
+FROM gcr.io/distroless/static-debian13:debug
 ```
 
 This adds a busybox shell for troubleshooting.

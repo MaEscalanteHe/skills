@@ -7,11 +7,6 @@
   },
   "plugins": [
     {
-      "name": "agents-md-auditor",
-      "description": "Audit and improve CLAUDE.md files with quality scoring, targeted updates, and modern Claude Code feature recommendations",
-      "source": "./plugins/agents-md-auditor"
-    },
-    {
       "name": "dockerfile-builder",
       "description": "Generate optimized, secure multi-stage Dockerfiles with modern BuildKit features, language-specific patterns, and container security best practices",
       "source": "./plugins/dockerfile-builder"

@@ -14,7 +14,7 @@ Start every Dockerfile with the BuildKit syntax directive. This enables modern f
 
 ```dockerfile
 # syntax=docker/dockerfile:1
-FROM python:3.12-slim AS builder
+FROM python:3.15-slim AS builder
 # ...
 ```
 
@@ -35,12 +35,12 @@ Name every stage with `AS` for readability and to avoid fragile numeric referenc
 
 ```dockerfile
 # Bad — numeric reference breaks if stages are reordered
-FROM golang:1.22 AS 0
+FROM golang:1.27 AS 0
 FROM scratch
 COPY --from=0 /build/app /app
 
 # Good — named stage survives reordering
-FROM golang:1.22-alpine AS builder
+FROM golang:1.27-alpine AS builder
 WORKDIR /build
 COPY . .
 RUN go build -o app .
@@ -56,7 +56,7 @@ Order stages by purpose: **dependencies → build → test (optional) → runtim
 
 ```dockerfile
 # Bad — single stage includes everything (build tools, source, dev deps)
-FROM node:20
+FROM node:26
 WORKDIR /app
 COPY . .
 RUN npm install
@@ -65,14 +65,14 @@ CMD ["node", "dist/index.js"]
 # Result: ~1.1 GB image with npm, build tools, devDependencies, source code
 
 # Good — multi-stage copies only what's needed to run
-FROM node:20-alpine AS builder
+FROM node:26-alpine AS builder
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci
 COPY . .
 RUN npm run build
 
-FROM node:20-alpine
+FROM node:26-alpine
 WORKDIR /app
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/dist ./dist
@@ -92,17 +92,19 @@ Choose the smallest base that supports your runtime requirements:
 | `alpine`     | ~5-6 MB  | Apps needing a package manager or shell       | Uses musl libc — some C extensions may not work (e.g., Python numpy) |
 | `*-slim`     | ~80 MB   | Apps with glibc dependencies                  | Debian-based without docs/man pages, good compatibility              |
 
-Pin images to specific versions for reproducible builds. Tags like `latest` or `node:20` can change without notice:
+Pin images to specific versions for reproducible builds. Tags like `latest` or `node:26` can change without notice:
 
 ```dockerfile
 # Acceptable — pinned to minor version
-FROM python:3.12-slim
+FROM python:3.15-slim
 
 # Best — pinned to digest (immutable)
-FROM python:3.12-slim@sha256:abc123...
+FROM python:3.15-slim@sha256:abc123...
 ```
 
 Use `docker inspect <image>` to find the current digest.
+
+The versions in this skill's examples go out of date. In a new `FROM` line, use the runtime's current supported release: the active LTS for Node.js and Java, the latest stable for Python, Go and Alpine.
 
 ## Layer Optimization
 
@@ -276,7 +278,7 @@ docker scout cves myapp:latest
 Pin base image versions to prevent silent changes. For critical builds, pin to the digest:
 
 ```dockerfile
-FROM node:20.11-alpine@sha256:abc123def456...
+FROM node:26.15-alpine@sha256:abc123def456...
 ```
 
 Pin system package versions when installing with apt-get or apk to avoid non-deterministic builds.
