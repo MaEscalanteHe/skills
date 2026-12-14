@@ -16,12 +16,12 @@ It needs: format, output path, content (inline or as paths) and language. When e
 
 ## Load one skill, for the requested format
 
-| Format | Skill                                                                      |
-| ------ | -------------------------------------------------------------------------- |
-| .docx  | anthropic-skills:docx, plus anthropic-skills:docx-design for new documents |
-| .pptx  | anthropic-skills:pptx                                                      |
-| .xlsx  | anthropic-skills:xlsx                                                      |
-| .html  | none                                                                       |
+| Format | Skill                 |
+| ------ | --------------------- |
+| .docx  | anthropic-skills:docx |
+| .pptx  | anthropic-skills:pptx |
+| .xlsx  | anthropic-skills:xlsx |
+| .html  | none                  |
 
 ## Style
 
