@@ -16,7 +16,7 @@ Complete multi-stage Dockerfile for a Node.js service with TypeScript build step
 
 ```dockerfile
 # syntax=docker/dockerfile:1
-FROM node:20-alpine AS deps
+FROM node:26-alpine AS deps
 
 WORKDIR /app
 COPY package.json package-lock.json ./
@@ -33,7 +33,7 @@ FROM deps AS prod-deps
 RUN --mount=type=cache,target=/root/.npm \
     npm ci --omit=dev
 
-FROM node:20-alpine AS runtime
+FROM node:26-alpine AS runtime
 
 WORKDIR /app
 ENV NODE_ENV=production
@@ -93,7 +93,7 @@ Use `--mount=type=secret` to authenticate with private npm registries without le
 
 ```dockerfile
 # syntax=docker/dockerfile:1
-FROM node:20-alpine AS deps
+FROM node:26-alpine AS deps
 
 WORKDIR /app
 COPY package.json package-lock.json ./
@@ -115,7 +115,7 @@ Next.js `standalone` output mode bundles only the required node_modules, reducin
 
 ```dockerfile
 # syntax=docker/dockerfile:1
-FROM node:20-alpine AS deps
+FROM node:26-alpine AS deps
 
 WORKDIR /app
 COPY package.json package-lock.json ./
@@ -127,7 +127,7 @@ FROM deps AS build
 COPY . .
 RUN npm run build
 
-FROM node:20-alpine AS runtime
+FROM node:26-alpine AS runtime
 
 WORKDIR /app
 ENV NODE_ENV=production

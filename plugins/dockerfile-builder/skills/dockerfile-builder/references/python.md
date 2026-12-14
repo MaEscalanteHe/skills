@@ -16,7 +16,7 @@ Complete multi-stage Dockerfile for a Python web service (FastAPI/Flask) using `
 
 ```dockerfile
 # syntax=docker/dockerfile:1
-FROM python:3.12-slim AS builder
+FROM python:3.15-slim AS builder
 
 WORKDIR /build
 COPY requirements.txt .
@@ -24,7 +24,7 @@ COPY requirements.txt .
 RUN --mount=type=cache,target=/root/.cache/pip \
     pip install --user --no-warn-script-location -r requirements.txt
 
-FROM python:3.12-slim
+FROM python:3.15-slim
 
 WORKDIR /app
 
@@ -60,7 +60,7 @@ For applications that use virtual environments (better isolation, easier to reas
 
 ```dockerfile
 # syntax=docker/dockerfile:1
-FROM python:3.12-slim AS builder
+FROM python:3.15-slim AS builder
 
 WORKDIR /build
 RUN python -m venv /opt/venv
@@ -70,7 +70,7 @@ COPY requirements.txt .
 RUN --mount=type=cache,target=/root/.cache/pip \
     pip install -r requirements.txt
 
-FROM python:3.12-slim
+FROM python:3.15-slim
 
 RUN groupadd -r python && useradd -r -g python -u 1001 python
 
@@ -94,21 +94,21 @@ Poetry manages dependencies with `pyproject.toml` and `poetry.lock`. Export to `
 
 ```dockerfile
 # syntax=docker/dockerfile:1
-FROM python:3.12-slim AS export
+FROM python:3.15-slim AS export
 
 RUN pip install poetry
 WORKDIR /build
 COPY pyproject.toml poetry.lock ./
 RUN poetry export -f requirements.txt --without-hashes -o requirements.txt
 
-FROM python:3.12-slim AS builder
+FROM python:3.15-slim AS builder
 
 WORKDIR /build
 COPY --from=export /build/requirements.txt .
 RUN --mount=type=cache,target=/root/.cache/pip \
     pip install --user --no-warn-script-location -r requirements.txt
 
-FROM python:3.12-slim
+FROM python:3.15-slim
 
 WORKDIR /app
 RUN groupadd -r python && useradd -r -g python -u 1001 python
@@ -132,7 +132,7 @@ uv is a fast Python package manager (written in Rust) that can replace pip. It's
 
 ```dockerfile
 # syntax=docker/dockerfile:1
-FROM python:3.12-slim AS builder
+FROM python:3.15-slim AS builder
 
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
 
@@ -146,7 +146,7 @@ COPY . .
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-dev
 
-FROM python:3.12-slim
+FROM python:3.15-slim
 
 WORKDIR /app
 RUN groupadd -r python && useradd -r -g python -u 1001 python

@@ -16,7 +16,7 @@ Complete multi-stage Dockerfile for a Spring Boot application built with Maven:
 
 ```dockerfile
 # syntax=docker/dockerfile:1
-FROM eclipse-temurin:21-jdk-alpine AS builder
+FROM eclipse-temurin:25-jdk-alpine AS builder
 
 WORKDIR /build
 
@@ -29,7 +29,7 @@ COPY src ./src
 RUN --mount=type=cache,target=/root/.m2/repository,sharing=locked \
     mvn clean package -DskipTests -B
 
-FROM eclipse-temurin:21-jre-alpine
+FROM eclipse-temurin:25-jre-alpine
 
 WORKDIR /app
 
@@ -61,7 +61,7 @@ Key decisions:
 
 ```dockerfile
 # syntax=docker/dockerfile:1
-FROM eclipse-temurin:21-jdk-alpine AS builder
+FROM eclipse-temurin:25-jdk-alpine AS builder
 
 WORKDIR /build
 
@@ -78,7 +78,7 @@ COPY src ./src
 RUN --mount=type=cache,target=/home/gradle/.gradle,sharing=locked \
     ./gradlew bootJar --no-daemon
 
-FROM eclipse-temurin:21-jre-alpine
+FROM eclipse-temurin:25-jre-alpine
 
 WORKDIR /app
 RUN addgroup -g 1001 -S java && \
@@ -100,7 +100,7 @@ For maximum size reduction, build a custom JRE containing only the modules your 
 
 ```dockerfile
 # syntax=docker/dockerfile:1
-FROM eclipse-temurin:21-jdk-alpine AS builder
+FROM eclipse-temurin:25-jdk-alpine AS builder
 
 WORKDIR /build
 COPY pom.xml .
@@ -112,7 +112,7 @@ RUN --mount=type=cache,target=/root/.m2/repository,sharing=locked \
     mvn clean package -DskipTests -B
 
 # Identify required modules
-RUN jdeps --ignore-missing-deps --multi-release 21 \
+RUN jdeps --ignore-missing-deps --multi-release 25 \
     --print-module-deps target/*.jar > modules.txt
 
 # Build minimal JRE
@@ -124,7 +124,7 @@ RUN jlink \
     --compress=zip-6 \
     --output /opt/custom-jre
 
-FROM alpine:3.20
+FROM alpine:3.25
 
 WORKDIR /app
 COPY --from=builder /opt/custom-jre /opt/java
@@ -149,7 +149,7 @@ Spring Boot 2.3+ supports layered JARs that split the fat JAR into layers ordere
 
 ```dockerfile
 # syntax=docker/dockerfile:1
-FROM eclipse-temurin:21-jdk-alpine AS builder
+FROM eclipse-temurin:25-jdk-alpine AS builder
 
 WORKDIR /build
 COPY pom.xml .
@@ -163,7 +163,7 @@ RUN --mount=type=cache,target=/root/.m2/repository,sharing=locked \
 # Extract layers from the fat JAR
 RUN java -Djarmode=layertools -jar target/*.jar extract --destination extracted
 
-FROM eclipse-temurin:21-jre-alpine
+FROM eclipse-temurin:25-jre-alpine
 
 WORKDIR /app
 RUN addgroup -g 1001 -S java && \
@@ -197,4 +197,4 @@ When only your code changes, Docker rebuilds only the `application` layer and re
 | **Includes**      | Compiler (javac), profiler (jvisualvm), debug tools | Only the runtime (java) |
 | **Use in Docker** | Builder stage only                                  | Runtime stage           |
 
-The JDK contains `javac`, `jlink`, `jdeps`, `jconsole`, and other development tools that are never needed at runtime. Using `eclipse-temurin:21-jre-alpine` instead of `eclipse-temurin:21-jdk-alpine` for the runtime stage saves ~200MB and removes tools that could be used to compile malicious code inside a compromised container.
+The JDK contains `javac`, `jlink`, `jdeps`, `jconsole`, and other development tools that are never needed at runtime. Using `eclipse-temurin:25-jre-alpine` instead of `eclipse-temurin:25-jdk-alpine` for the runtime stage saves ~200MB and removes tools that could be used to compile malicious code inside a compromised container.
