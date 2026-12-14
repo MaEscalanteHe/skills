@@ -3,8 +3,6 @@ name: Check
 # Fails when marketplace.json or the README tables are out of date with the plugin
 # manifests, when files are not formatted, or when a plugin manifest is invalid.
 on:
-  push:
-    branches: [main]
   pull_request:
 
 permissions:
