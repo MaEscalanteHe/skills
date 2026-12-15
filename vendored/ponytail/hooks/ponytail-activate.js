@@ -254,6 +254,7 @@ function finish() {
   activate(source === "compact" ? readMode() || "off" : getDefaultMode());
 }
 
+process.stdin.setEncoding("utf8");
 process.stdin.on("data", (chunk) => {
   input += chunk;
 });

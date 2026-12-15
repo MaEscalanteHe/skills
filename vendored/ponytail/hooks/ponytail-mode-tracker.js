@@ -84,9 +84,20 @@ function finish() {
             dmode === "full" ||
             dmode === "ultra"
           ) {
-            writeDefaultMode(dmode);
-            defaultNotice =
-              "PONYTAIL DEFAULT SET — new sessions start in " + dmode + ".";
+            try {
+              writeDefaultMode(dmode);
+              defaultNotice =
+                "PONYTAIL DEFAULT SET — new sessions start in " + dmode + ".";
+            } catch (error) {
+              if (
+                error.code !== "PONYTAIL_CONFIG_HARDLINK" &&
+                error.code !== "PONYTAIL_CONFIG_INVALID"
+              )
+                throw error;
+              defaultNotice = "PONYTAIL DEFAULT NOT SAVED. " + error.message;
+              // Copilot ignores the UserPromptSubmit context. Its hook log receives stderr.
+              if (isCopilot) fs.writeSync(2, defaultNotice + "\n");
+            }
             if (!isQoder)
               writeHookOutput("UserPromptSubmit", dmode, defaultNotice);
           }
@@ -248,6 +259,7 @@ function finish() {
   }
 }
 
+process.stdin.setEncoding("utf8");
 process.stdin.on("data", (chunk) => {
   input += chunk;
 });
