@@ -2,6 +2,7 @@ export type Tests = {
   state: "none" | "pass" | "fail" | "stale";
   passed?: number;
   failed?: number;
+  label?: string; // Imported rows can have an empty or unfamiliar test result.
 };
 
 export type Tokens = {
@@ -22,6 +23,9 @@ export type Band = {
   busyMs: number;
   name: string;
   project: string;
+  restoredRow?: Record<string, string>;
+  ledgerReadFailed?: boolean;
+  ledgerKey?: string;
   session: string;
   transcript: string;
   reused: string[];

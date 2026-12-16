@@ -88,6 +88,7 @@ function finish() {
   inject();
 }
 
+process.stdin.setEncoding("utf8");
 process.stdin.on("data", (chunk) => {
   input += chunk;
 });
