@@ -6465,7 +6465,7 @@
   }
 
   function isFrameworkComponentPreviewMode(mode) {
-    return mode === "svelte-component";
+    return mode === "svelte-component" || mode === "vue-component";
   }
 
   function parseOriginalMarkupElement(originalMarkup) {
@@ -6980,6 +6980,48 @@
   }
 
   function buildSveltePropValuesFromLiveElement(liveEl, manifest) {
+    if (manifest?.previewMode === "vue-component") {
+      const instance = liveEl?.__vueParentComponent;
+      if (!instance)
+        throw new Error(
+          "Vue preview could not find the selected component instance.",
+        );
+      const values = {};
+      for (const entry of manifest.propContract || []) {
+        const name = entry.expr;
+        const own = (object) =>
+          object && Object.prototype.hasOwnProperty.call(object, name);
+        const value = own(instance.setupState)
+          ? instance.setupState[name]
+          : own(instance.data)
+            ? instance.data[name]
+            : own(instance.props)
+              ? instance.props[name]
+              : instance.ctx?.[name];
+        if (
+          value !== null &&
+          typeof value === "object" &&
+          (entry.kind === "vue-handler" || entry.kind === "vue-callable-mixed")
+        ) {
+          throw new Error(
+            "Complex Vue event bindings require the ordinary preview.",
+          );
+        }
+        if (
+          typeof value === "function" &&
+          entry.kind === "vue-callable-mixed"
+        ) {
+          throw new Error(
+            "Vue preview cannot snapshot a function used for both rendering and events.",
+          );
+        }
+        values[entry.prop] =
+          typeof value === "function" && entry.kind === "vue-handler"
+            ? () => {}
+            : value;
+      }
+      return values;
+    }
     const contract = manifest?.propContract || [];
     const values = {};
     if (!liveEl || contract.length === 0) return values;
@@ -7231,6 +7273,15 @@
   async function mountSvelteComponentVariant(variantNum) {
     if (!svelteComponentSession || !variantNum) return false;
     const { manifest, mountTargetEl, sessionId } = svelteComponentSession;
+    // A manifest replay replaces the mounted root, including Tune's inline
+    // properties. Keep edits only when remounting the same variant; switching
+    // variants still starts from that variant's defaults.
+    const retainedParams =
+      svelteComponentSession.mountedVariant === variantNum
+        ? { ...paramsCurrentValues }
+        : svelteComponentSession.mountedVariant === 0
+          ? keptParamValuesForVisibleVariant()
+          : null;
     // Resolved before the first await so the failure report can name the module
     // the browser could not reach, whichever step threw.
     const extension = manifest.componentExtension || "svelte";
@@ -7277,6 +7328,7 @@
         target: mountTargetEl,
         props: { ...svelteComponentSession.propValues },
         intro: false,
+        appContext: svelteComponentSession.vueAppContext,
       });
       svelteComponentSession.mountedVariant = variantNum;
       svelteComponentSession.runtime = runtime;
@@ -7294,6 +7346,12 @@
         }
         svelteComponentSession.swapAnchor = null;
         selectedElement = nextAnchor;
+        if (retainedParams)
+          applySavedParamValues(
+            nextAnchor,
+            parseVariantParams(nextAnchor),
+            retainedParams,
+          );
       } else {
         requestAnimationFrame(() => {
           if (svelteComponentSession?.sessionId !== sessionId) return;
@@ -7309,6 +7367,12 @@
           }
           svelteComponentSession.swapAnchor = null;
           selectedElement = settledAnchor;
+          if (retainedParams)
+            applySavedParamValues(
+              settledAnchor,
+              parseVariantParams(settledAnchor),
+              retainedParams,
+            );
         });
       }
       // Render truth, not publish truth: this is the only point in the whole
@@ -7556,6 +7620,12 @@
         return;
       }
 
+      const insertMode = isSvelteInsertManifest(manifest);
+      const detachedOriginal = insertMode ? null : liveEl;
+      const propValues = buildSveltePropValuesFromLiveElement(
+        detachedOriginal,
+        manifest,
+      );
       const wrapper = document.createElement("div");
       wrapper.dataset.impeccableVariants = sessionId;
       wrapper.dataset.impeccableVariantCount = String(
@@ -7569,8 +7639,6 @@
       mountTarget.style.display = "contents";
       wrapper.appendChild(mountTarget);
 
-      const insertMode = isSvelteInsertManifest(manifest);
-      const detachedOriginal = insertMode ? null : liveEl;
       if (insertMode) {
         removeInsertPlaceholderDom();
         if (manifest.position === "before")
@@ -7587,13 +7655,14 @@
         wrapperEl: wrapper,
         mountTargetEl: mountTarget,
         detachedOriginal,
+        vueAppContext:
+          manifest.previewMode === "vue-component"
+            ? detachedOriginal?.__vueParentComponent?.appContext
+            : null,
         mountedInstance: null,
         mountedVariant: 0,
         runtime: null,
-        propValues: buildSveltePropValuesFromLiveElement(
-          detachedOriginal,
-          manifest,
-        ),
+        propValues,
         paramsByVariant,
       };
       if (pendingSvelteComponentRetryObserver) {
@@ -12447,6 +12516,7 @@ void main() {
       pageUrl: location.pathname,
       paramValues: { ...paramsCurrentValues },
       parameterState: parameterGenerationState,
+      generationPhase,
       origin: sessionOrigin || undefined,
       insertPlaceholder: insertPlaceholderSnapshot || undefined,
       pickedAnchor: pickedAnchorSnapshot || undefined,
