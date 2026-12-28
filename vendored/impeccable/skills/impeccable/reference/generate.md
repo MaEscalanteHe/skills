@@ -51,7 +51,7 @@ Run in the foreground on Grok Build and Claude Code, and in a yielded foreground
 
 Read `boot` first, then `event`. Every verdict's `_instructions` win over this file; decisions you own:
 
-- `ambiguous`: target the listed candidates' common container, or rerun with `--text` or `--index`.
+- `ambiguous`: target the listed candidates' common container, or rerun with `--text '<visible text>'` or `--index <n>`.
 - `dev_server_gone`: restart the dev server as instructed, then rerun with `--dev-url <url>`.
 - `no_match`: navigate to the route rendering the element, or refine `--selector` / `--text`.
 - `config_missing` / `config_invalid` (`bootError`): follow [live-setup.md](live-setup.md) first, then rerun.
@@ -69,7 +69,7 @@ Reply and wait for the user's choice in one call:
 "<skill-base-dir>/scripts/impeccable" live-poll --reply EVENT_ID done --file src/App.jsx --then-poll
 ```
 
-Wait per harness (no short `--timeout=`, never sleep or poll on a timer): **Claude Code** foreground with 600000 ms timeout; **Codex** yielded foreground exec; **Grok Build** background terminal notifying on `"type":"(accept|discard|variant_mount_failed|exit)"`. On `{"type":"timeout"}`, re-poll at most twice (~30 minutes total); after the third timeout, tell the user the variants stay live on the page to Accept or Discard and message you, then end your turn (one `live-poll` resumes into Step 4). On edit failure after GENERATING, run `--reply EVENT_ID error "Short reason"` without `--then-poll`.
+Wait per harness (no short `--timeout=`, never sleep or poll on a timer): **Claude Code** foreground with 600000 ms timeout; **Codex** yielded foreground exec; **Grok Build** background terminal notifying on `"type":"(accept|discard|variant_mount_failed|exit)"`. On `{"type":"timeout"}`, re-poll at most twice (~30 minutes total); after the third timeout, tell the user the variants stay live on the page to Accept or Discard and message you, then end your turn (one `live-poll` resumes into Step 4). On edit failure after GENERATING, run `--reply EVENT_ID error 'Short reason'` without `--then-poll`.
 
 Tell the user in one line where their variants are: _"Three [bolder] variants are live on [the pricing cards]: cycle with the floating bar's arrows, adjust the Tune knobs, and Accept the keeper."_
 
